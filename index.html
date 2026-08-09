@@ -48,6 +48,46 @@
   .screen-sub { font-size: 9px; letter-spacing: 0.25em; color: var(--gold-light); text-transform: uppercase; margin-bottom: 20px; }
   .screen-desc { font-size: 11px; letter-spacing: 0.08em; color: #777; line-height: 1.9; margin-bottom: 24px; max-width: 280px; }
 
+  /* PROMO BANNER */
+  .promo-banner {
+    border: 1px solid var(--gold);
+    padding: 16px 20px;
+    width: 100%;
+    max-width: 320px;
+    background: rgba(201,169,110,0.06);
+    animation: promoPulse 2.5s ease-in-out infinite;
+  }
+  @keyframes promoPulse {
+    0%,100% { box-shadow: 0 0 0px rgba(201,169,110,0); }
+    50%      { box-shadow: 0 0 18px rgba(201,169,110,0.35); }
+  }
+  .promo-trophy {
+    font-size: 28px;
+    margin-bottom: 6px;
+  }
+  .promo-heading {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 32px;
+    font-weight: 300;
+    color: var(--cream);
+    line-height: 1.1;
+    margin-bottom: 6px;
+  }
+  .promo-sub {
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 8px;
+  }
+  .promo-code {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    letter-spacing: 0.2em;
+    color: var(--gold-light);
+    font-style: italic;
+  }
+
   .shoe-strip {
     display: flex; gap: 14px; align-items: center; justify-content: center;
     margin: 10px 0 18px;
@@ -143,28 +183,50 @@
 
   /* DISCOUNT CODE BOX */
   #discount-box {
-    display:none; border:1px solid var(--gold); padding:14px 20px;
-    margin-bottom:14px; background:rgba(201,169,110,0.06); width:100%; max-width:300px;
+    display: block;
+    border: 1px solid #333;
+    padding: 14px 20px;
+    margin-bottom: 14px;
+    background: rgba(255,255,255,0.02);
+    width: 100%; max-width: 300px;
+    transition: all 0.4s ease;
+  }
+  #discount-box.unlocked {
+    border-color: var(--gold);
+    background: rgba(201,169,110,0.08);
     animation: discountPop 0.5s ease-out forwards;
+    box-shadow: 0 0 24px rgba(201,169,110,0.25);
   }
-  @keyframes discountPop { 0%{opacity:0;transform:scale(0.9)} 100%{opacity:1;transform:scale(1)} }
+  @keyframes discountPop { 0%{opacity:0;transform:scale(0.92)} 100%{opacity:1;transform:scale(1)} }
   #discount-box .disc-title {
-    font-size:8px; letter-spacing:0.3em; text-transform:uppercase;
-    color:var(--gold); margin-bottom:6px; display:block;
+    font-size: 8px; letter-spacing: 0.3em; text-transform: uppercase;
+    color: #555; margin-bottom: 6px; display: block; transition: color 0.4s;
   }
-  #discount-box .disc-trophy { font-size:28px; margin-bottom:6px; display:block; }
+  #discount-box.unlocked .disc-title { color: var(--gold); }
+  #discount-box .disc-trophy { font-size: 28px; margin-bottom: 6px; display: block; }
   #discount-box .disc-msg {
-    font-size:10px; letter-spacing:0.08em; color:#888; line-height:1.7;
-    margin-bottom:10px;
+    font-size: 10px; letter-spacing: 0.1em; color: #555;
+    line-height: 1.7; margin-bottom: 10px; text-transform: uppercase;
+    transition: color 0.4s;
   }
+  #discount-box.unlocked .disc-msg { color: #999; }
   #discount-box .disc-code {
-    font-family:'Cormorant Garamond',serif; font-size:26px; color:var(--cream);
-    letter-spacing:0.18em; display:block; margin-bottom:4px;
-    text-shadow:0 0 16px rgba(201,169,110,0.5);
+    font-family: 'Cormorant Garamond', serif; font-size: 24px;
+    letter-spacing: 0.18em; display: block; margin-bottom: 4px;
+    color: #2a2a2a; filter: blur(5px);
+    transition: all 0.5s ease;
+    user-select: none;
+  }
+  #discount-box.unlocked .disc-code {
+    color: var(--cream); filter: blur(0);
+    text-shadow: 0 0 16px rgba(201,169,110,0.5);
+    user-select: text;
   }
   #discount-box .disc-fine {
-    font-size:8px; letter-spacing:0.12em; color:#555; text-transform:uppercase;
+    font-size: 8px; letter-spacing: 0.12em; color: #333;
+    text-transform: uppercase; transition: color 0.4s;
   }
+  #discount-box.unlocked .disc-fine { color: #555; }
 
   .name-entry { display:flex; flex-direction:column; align-items:center; gap:7px; margin-bottom:12px; width:100%; }
   .name-entry label { font-size:8px; letter-spacing:0.28em; text-transform:uppercase; color:var(--gold); opacity:0.7; }
@@ -211,10 +273,15 @@
       <span>👠</span><span>👡</span><span>👟</span><span>🥿</span><span>👠</span>
     </div>
     <div class="divider"></div>
+    <div class="promo-banner">
+      <div class="promo-trophy">🏆</div>
+      <div class="promo-heading">Beat the High Score</div>
+      <div class="promo-sub">Win 20% off your next purchase</div>
+    </div>
+    <div class="divider"></div>
     <div class="screen-desc">
       Catch the luxury shoes as they fall.<br>
-      Dodge the ugly ones.<br>
-      Beat the high score to win 20% off!
+      Dodge the ugly ones to stay alive.
     </div>
     <button class="btn primary" onclick="startGame()">Play</button>
     <button class="btn" onclick="showScreen('leaderboard-screen')">Leaderboard</button>
@@ -275,13 +342,13 @@
     <div id="final-score">0</div>
     <div class="final-sub">Global best: <span id="final-hi-val">—</span></div>
 
-    <!-- Discount box — shown only when player beats the high score -->
+    <!-- Discount box — always visible, unlocked only on new high score -->
     <div id="discount-box">
-      <span class="disc-trophy">🏆</span>
-      <span class="disc-title">New High Score! You've unlocked:</span>
+      <span class="disc-trophy" id="disc-trophy">🏆</span>
+      <span class="disc-title" id="disc-title">Beat the high score to unlock:</span>
       <div class="disc-msg">20% off your next Liam Fahy purchase</div>
-      <span class="disc-code">SHOEDROPSHOP20</span>
-      <div class="disc-fine">Use at liamfahy.com · One use only</div>
+      <span class="disc-code" id="disc-code">SHOEDROPSHOP20</span>
+      <div class="disc-fine" id="disc-fine">Use at liamfahy.com · One use only</div>
     </div>
 
     <div class="name-entry">
@@ -721,9 +788,19 @@ function endGame(){
   document.getElementById('final-score').textContent=score;
   document.getElementById('final-hi-val').textContent=isNewHigh ? score : (globalHi||'—');
 
-  // Show discount code if they beat the global high score
-  const discBox = document.getElementById('discount-box');
-  discBox.style.display = isNewHigh ? 'block' : 'none';
+  // Show discount box — locked or unlocked depending on score
+  const discBox  = document.getElementById('discount-box');
+  const discTitle = document.getElementById('disc-title');
+  const discTrophy = document.getElementById('disc-trophy');
+  if (isNewHigh) {
+    discBox.classList.add('unlocked');
+    discTrophy.textContent  = '🏆';
+    discTitle.textContent   = 'New High Score! You\'ve unlocked:';
+  } else {
+    discBox.classList.remove('unlocked');
+    discTrophy.textContent  = '🔒';
+    discTitle.textContent   = 'Beat the high score to unlock:';
+  }
 
   // Reset submit button
   const btn = document.getElementById('submit-btn');
