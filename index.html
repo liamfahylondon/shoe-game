@@ -279,6 +279,7 @@
       <div class="promo-heading">Monthly Prizes</div>
       <div class="promo-sub">Top score each month wins a pair of Liam Fahy London shoes</div>
       <div class="promo-sub" style="margin-top:4px;opacity:0.75">2nd: 70% off &nbsp;·&nbsp; 3rd: 50% off</div>
+      <div class="promo-sub" id="promo-start" style="margin-top:6px;display:none">Prizes start 1 January</div>
     </div>
     <div class="divider"></div>
     <div class="screen-desc">
@@ -366,7 +367,7 @@
   <!-- LEADERBOARD -->
   <div class="screen" id="leaderboard-screen">
     <div class="brand-logo">Liam Fahy · London</div>
-    <div class="screen-title" style="font-size:36px">This Month</div>
+    <div class="screen-title" style="font-size:36px" id="lb-title">This Month</div>
     <div class="divider"></div>
     <div class="lb-wrap" id="lb-table"><div class="lb-loading">Loading…</div></div>
     <div style="height:14px"></div>
@@ -382,6 +383,7 @@ const JSONBIN_ID     = '69cfa973856a682189f730ea';
 const JSONBIN_ACCESS = '$2a$10$V1OlGW/u1gTxT3c1zTl/EuDjU9sdoiKAU9lxDsrKdqH1J8w6G46M.';
 const CLAIM_EMAIL    = 'eboutique@liamfahy.com';
 const PRIZES         = ['a pair of Liam Fahy London shoes', '70% off', '50% off'];
+const PRIZES_START   = [2027, 1];   // year, month: monthly prizes begin 1 January 2027
 // No prize codes live in this page: winners are checked and sent a single-use code by hand.
 
 // ══════════════════════════════════════
@@ -433,7 +435,12 @@ function monthScores(){
   const k=currentMonthKey();
   return cachedScores.filter(e=>monthKeyOf(e.date)===k).sort((a,b)=>b.score-a.score);
 }
-function refreshHi(){ const m=monthScores(); globalHi=m.length?m[0].score:0; }
+function prizesStarted(){
+  const [dd,mm,yy]=todayUK().split('/').map(Number);
+  return yy>PRIZES_START[0] || (yy===PRIZES_START[0] && mm>=PRIZES_START[1]);
+}
+function boardScores(){ return prizesStarted() ? monthScores() : [...cachedScores].sort((a,b)=>b.score-a.score); }
+function refreshHi(){ const m=boardScores(); globalHi=m.length?m[0].score:0; }
 function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 async function fetchScores() {
@@ -503,8 +510,11 @@ async function addScore(name, score) {
 
 function renderLeaderboard(hlScore) {
   const el = document.getElementById('lb-table');
-  const rows = monthScores().slice(0,10);
-  const head = `<div class="lb-empty" style="margin-bottom:8px;color:var(--gold);opacity:0.85">${esc(monthName())} &middot; closes ${esc(closingLabel())}</div>`;
+  const started = prizesStarted();
+  const rows = started ? monthScores().slice(0,10) : boardScores().slice(0,5);
+  const head = started
+    ? `<div class="lb-empty" style="margin-bottom:8px;color:var(--gold);opacity:0.85">${esc(monthName())} &middot; closes ${esc(closingLabel())}</div>`
+    : `<div class="lb-empty" style="margin-bottom:8px;color:var(--gold);opacity:0.85">Best scores so far &middot; monthly prizes start 1 January</div>`;
   if (!rows.length) {
     el.innerHTML = head + '<div class="lb-empty">No scores yet this month. Be the first!</div>';
     return;
@@ -784,6 +794,7 @@ function showScreen(id){
   document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
   document.getElementById(id).classList.add('active');
   if(id==='leaderboard-screen'){
+    document.getElementById('lb-title').textContent = prizesStarted() ? 'This Month' : 'Top Scores';
     document.getElementById('lb-table').innerHTML='<div class="lb-loading">Loading…</div>';
     fetchScores().then(()=>renderLeaderboard());
   }
@@ -811,11 +822,12 @@ function endGame(){
   state.over=true; cancelAnimationFrame(animId);
   const score       = state.score;
   window._lastScore = score;
+  const started     = prizesStarted();
   const month       = monthScores();
-  const rank        = score > 0 ? month.filter(e=>e.score>=score).length + 1 : 99;
+  const rank        = started && score > 0 ? month.filter(e=>e.score>=score).length + 1 : 99;
 
   document.getElementById('final-score').textContent=score;
-  document.getElementById('final-month').textContent=monthName();
+  document.getElementById('final-month').textContent=started ? monthName() : 'all time';
   document.getElementById('final-hi-val').textContent=Math.max(globalHi,score)||'—';
 
   // Prize box: only a place in this month's top 3 counts; no codes are shown
@@ -838,9 +850,9 @@ function endGame(){
   } else {
     discBox.classList.remove('unlocked');
     discTrophy.textContent = '🔒';
-    discTitle.textContent  = `Top 3 in ${monthName()} win`;
+    discTitle.textContent  = started ? `Top 3 in ${monthName()} win` : 'Monthly prizes start 1 January';
     discMsg.textContent    = '1st: a pair of shoes · 2nd: 70% off · 3rd: 50% off';
-    discFine.textContent   = month.length>=3 ? `Score to reach the top 3: ${month[2].score + 1}` : '';
+    discFine.textContent   = started && month.length>=3 ? `Score to reach the top 3: ${month[2].score + 1}` : '';
     claim.style.display = 'none';
   }
 
@@ -859,6 +871,7 @@ function endGame(){
 //  INIT — fetch scores in background
 //  so global hi is ready when game starts
 // ══════════════════════════════════════
+if(!prizesStarted()) document.getElementById('promo-start').style.display='block';
 fetchScores().then(()=>{
   const best = document.getElementById('best-display');
   if(best) best.textContent = globalHi || '—';
