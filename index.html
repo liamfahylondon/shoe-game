@@ -318,7 +318,7 @@
       🥿 &nbsp;Catch <strong style="color:var(--gold)">flats</strong>: 5 pts<br><br>
       🚫 &nbsp;<strong style="color:#c07070">Dodge the ugly shoes</strong>: lose a life<br><br>
       🏆 &nbsp;Top 3 each month win: <strong style="color:var(--gold)">a free pair</strong>, <strong style="color:var(--gold)">70% off</strong> or <strong style="color:var(--gold)">50% off</strong><br><br>
-      <span style="font-size:10px;line-height:1.6;color:#777">The leaderboard closes at 23:59 UK time on the last day of each month. Players in the top 3 enter their email when they submit, and we email the winners within 7 days of the month closing. Scores are checked before prizes are awarded, and suspicious scores are removed. One prize per person per month. Entering does not sign you up to our newsletter unless you tick the box. The free pair is any in-stock Liam Fahy London style, delivered free within the UK only. Discounts are single-use codes for liamfahy.com.</span>
+      <span style="font-size:10px;line-height:1.6;color:#777">The leaderboard closes at 23:59 UK time on the last day of each month. Players in the top 3 enter their email when they submit, and we email the winners within 7 days of the month closing. Scores are checked before prizes are awarded, and suspicious scores are removed. One prize per person per month. Entering does not sign you up to any newsletter unless you tick a box. Emails from players who do not tick a box are deleted once the month's prizes are settled. The free pair is any in-stock Liam Fahy London style, delivered free within the UK only. Discounts are single-use codes for liamfahy.com.</span>
     </div>
     <button class="btn primary" onclick="showScreen('start-screen')">Back</button>
   </div>
@@ -372,11 +372,12 @@
     <div class="name-entry">
       <label>Enter your name for the leaderboard</label>
       <input type="text" id="player-name" maxlength="16" placeholder="Your name" />
-      <div id="prize-entry" style="display:none;flex-direction:column;align-items:center;gap:7px;width:100%">
-        <label style="margin-top:4px">Your email, so we can reach you if you win</label>
+      <div id="prize-entry" style="display:flex;flex-direction:column;align-items:center;gap:7px;width:100%">
+        <label style="margin-top:4px" id="email-label">Your email (optional)</label>
         <input type="email" id="player-email" maxlength="120" placeholder="you@example.com" autocomplete="email" />
-        <label class="optin"><input type="checkbox" id="player-optin" /> <span>Yes, send me Liam Fahy London news and offers. Optional: you can still win without it.</span></label>
-        <div class="entry-note">Your email stays private and never appears on the leaderboard. We use it to contact you if you win.</div>
+        <label class="optin"><input type="checkbox" id="player-optin" /> <span>Send me Liam Fahy London news and offers</span></label>
+        <label class="optin"><input type="checkbox" id="player-dirt" /> <span>Send me DIRT, Liam's weekly shoesletter on footwear design</span></label>
+        <div class="entry-note" id="entry-note"></div>
       </div>
       <div class="entry-error" id="entry-error"></div>
     </div>
@@ -407,6 +408,7 @@ const JSONBIN_ACCESS = '$2a$10$V1OlGW/u1gTxT3c1zTl/EuDjU9sdoiKAU9lxDsrKdqH1J8w6G
 const KIT_FORM       = 'https://app.kit.com/forms/10365440/subscriptions';   // private: emails go to Kit, never to the leaderboard
 const KIT_TAG_ENTRANT   = '27670846';   // Shoe Drop entrant
 const KIT_TAG_NO_MARKET = '27670847';   // Shoe Drop: no marketing (box not ticked)
+const DIRT_FORM      = 'https://app.kit.com/forms/8018837/subscriptions';   // DIRT shoesletter sign-up (separate Kit account)
 const PLAY_URL       = 'https://www.liamfahy.com/play';
 const PRIZES         = ['a pair of Liam Fahy London shoes', '70% off', '50% off'];
 const PRIZES_START   = [2027, 1];   // year, month: monthly prizes begin 1 January 2027
@@ -587,10 +589,17 @@ async function submitScore() {
   const prize = window._prizeEntry === true;
   const email = document.getElementById('player-email').value.trim();
   const optin = document.getElementById('player-optin').checked;
+  const dirt  = document.getElementById('player-dirt').checked;
+  const validEmail = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
   err.textContent = '';
   if (prize) {
     if (!name) { err.textContent = 'Add a name for the leaderboard.'; return; }
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { err.textContent = 'Add a valid email so we can reach you if you win.'; return; }
+    if (!validEmail) { err.textContent = 'Add a valid email so we can reach you if you win.'; return; }
+  } else if (email) {
+    if (!validEmail) { err.textContent = 'That email does not look right. Fix it or leave it blank.'; return; }
+    if (!optin && !dirt) { err.textContent = 'Tick a box to sign up, or leave your email blank.'; return; }
+  } else if (optin || dirt) {
+    err.textContent = 'Add your email to sign up.'; return;
   }
   btn.textContent = 'Saving…';
   btn.disabled = true;
@@ -604,6 +613,18 @@ async function submitScore() {
     fd.append('tags[]', KIT_TAG_ENTRANT);
     if (!optin) fd.append('tags[]', KIT_TAG_NO_MARKET);
     try { await fetch(KIT_FORM, { method:'POST', body:fd, headers:{ 'Accept':'application/json' } }); } catch(e) { console.warn('Entry save failed', e); }
+  } else if (email && optin) {
+    // Newsletter sign-up only (not in the top 3): no entrant tags
+    const fd = new FormData();
+    fd.append('email_address', email);
+    if (name) fd.append('fields[first_name]', name.slice(0,16));
+    try { await fetch(KIT_FORM, { method:'POST', body:fd, headers:{ 'Accept':'application/json' } }); } catch(e) { console.warn('Sign-up failed', e); }
+  }
+  if (email && dirt) {
+    const fd = new FormData();
+    fd.append('email_address', email);
+    if (name) fd.append('fields[first_name]', name.slice(0,16));
+    try { await fetch(DIRT_FORM, { method:'POST', body:fd, headers:{ 'Accept':'application/json' } }); } catch(e) { console.warn('DIRT sign-up failed', e); }
   }
   await addScore(name, window._lastScore || 0, id);
   btn.textContent = 'Saved ✓';
@@ -926,9 +947,13 @@ function endGame(){
   document.getElementById('player-name').value='';
   document.getElementById('player-email').value='';
   document.getElementById('player-optin').checked=false;
+  document.getElementById('player-dirt').checked=false;
+  document.getElementById('email-label').textContent = window._prizeEntry ? 'Your email, so we can reach you if you win' : 'Your email (optional)';
+  document.getElementById('entry-note').textContent = window._prizeEntry
+    ? 'Your email stays private and never appears on the leaderboard. We use it to contact you if you win. The boxes are optional: you can still win without them.'
+    : 'We only email you if you tick a box. Your email never appears on the leaderboard.';
   document.getElementById('entry-error').textContent='';
-  document.getElementById('prize-entry').style.display = window._prizeEntry ? 'flex' : 'none';
-  document.getElementById('gameover-screen').classList.toggle('compact', !!window._prizeEntry);
+  document.getElementById('gameover-screen').classList.add('compact');
   document.getElementById('gameover-screen').scrollTop = 0;
   document.getElementById('submit-btn').textContent = window._prizeEntry ? 'Submit & Enter' : 'Submit Score';
   renderShare(score);
