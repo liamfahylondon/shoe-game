@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Liam Fahy — Shoe Drop</title>
+<title>Liam Fahy London · Shoe Drop</title>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&family=Montserrat:wght@200;300;400;500&display=swap" rel="stylesheet">
 <style>
   *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
@@ -226,7 +226,8 @@
     font-size: 8px; letter-spacing: 0.12em; color: #333;
     text-transform: uppercase; transition: color 0.4s;
   }
-  #discount-box.unlocked .disc-fine { color: #555; }
+  #discount-box.unlocked .disc-fine { color: #999; }
+  #discount-box .disc-fine { color: #777 !important; }
 
   .name-entry { display:flex; flex-direction:column; align-items:center; gap:7px; margin-bottom:12px; width:100%; }
   .name-entry label { font-size:8px; letter-spacing:0.28em; text-transform:uppercase; color:var(--gold); opacity:0.7; }
@@ -275,8 +276,9 @@
     <div class="divider"></div>
     <div class="promo-banner">
       <div class="promo-trophy">🏆</div>
-      <div class="promo-heading">Beat the High Score</div>
-      <div class="promo-sub">Win 20% off your next purchase</div>
+      <div class="promo-heading">Monthly Prizes</div>
+      <div class="promo-sub">Top score each month wins a pair of Liam Fahy London shoes</div>
+      <div class="promo-sub" style="margin-top:4px;opacity:0.75">2nd: 70% off &nbsp;·&nbsp; 3rd: 50% off</div>
     </div>
     <div class="divider"></div>
     <div class="screen-desc">
@@ -294,12 +296,13 @@
     <div class="screen-title" style="font-size:34px">The Rules</div>
     <div class="divider"></div>
     <div class="screen-desc" style="text-align:left;max-width:290px">
-      👠 &nbsp;Catch <strong style="color:var(--gold)">stilettos</strong> — 10 pts<br><br>
-      👡 &nbsp;Catch <strong style="color:var(--gold)">heeled sandals</strong> — 8 pts<br><br>
-      👟 &nbsp;Catch <strong style="color:var(--gold)">sneakers</strong> — 6 pts<br><br>
-      🥿 &nbsp;Catch <strong style="color:var(--gold)">flats</strong> — 5 pts<br><br>
-      🚫 &nbsp;<strong style="color:#c07070">Dodge the ugly shoes</strong> — lose a life<br><br>
-      🏆 &nbsp;Beat the <strong style="color:var(--gold)">global high score</strong> to win <strong style="color:var(--gold)">20% off!</strong>
+      👠 &nbsp;Catch <strong style="color:var(--gold)">stilettos</strong>: 10 pts<br><br>
+      👡 &nbsp;Catch <strong style="color:var(--gold)">heeled sandals</strong>: 8 pts<br><br>
+      👟 &nbsp;Catch <strong style="color:var(--gold)">sneakers</strong>: 6 pts<br><br>
+      🥿 &nbsp;Catch <strong style="color:var(--gold)">flats</strong>: 5 pts<br><br>
+      🚫 &nbsp;<strong style="color:#c07070">Dodge the ugly shoes</strong>: lose a life<br><br>
+      🏆 &nbsp;Top 3 each month win: <strong style="color:var(--gold)">a free pair</strong>, <strong style="color:var(--gold)">70% off</strong> or <strong style="color:var(--gold)">50% off</strong><br><br>
+      <span style="font-size:10px;line-height:1.6;color:#777">The leaderboard closes at 23:59 UK time on the last day of each month. Winners must submit their score and email us; we contact them within 7 days. Scores are checked before prizes are awarded, and suspicious scores are removed. One prize per person per month. The free pair is any in-stock Liam Fahy London style; discounts are single-use codes for liamfahy.com.</span>
     </div>
     <button class="btn primary" onclick="showScreen('start-screen')">Back</button>
   </div>
@@ -340,15 +343,15 @@
     <div class="brand-logo">Liam Fahy · London</div>
     <div class="screen-title">Game<br>Over</div>
     <div id="final-score">0</div>
-    <div class="final-sub">Global best: <span id="final-hi-val">—</span></div>
+    <div class="final-sub">Best in <span id="final-month">this month</span>: <span id="final-hi-val">—</span></div>
 
-    <!-- Discount box — always visible, unlocked only on new high score -->
+    <!-- Prize box: shows where this score would place this month -->
     <div id="discount-box">
-      <span class="disc-trophy" id="disc-trophy">🏆</span>
-      <span class="disc-title" id="disc-title">Beat the high score to unlock:</span>
-      <div class="disc-msg">20% off your next Liam Fahy purchase</div>
-      <span class="disc-code" id="disc-code">SHOEDROPSHOP20</span>
-      <div class="disc-fine" id="disc-fine">Use at liamfahy.com · One use only</div>
+      <span class="disc-trophy" id="disc-trophy">🔒</span>
+      <span class="disc-title" id="disc-title">Top 3 this month win</span>
+      <div class="disc-msg" id="disc-msg">1st: a pair of shoes · 2nd: 70% off · 3rd: 50% off</div>
+      <div class="disc-fine" id="disc-fine"></div>
+      <a class="btn primary" id="claim-btn" style="display:none;margin-top:10px;text-decoration:none" href="#">Email us to claim your place</a>
     </div>
 
     <div class="name-entry">
@@ -363,7 +366,7 @@
   <!-- LEADERBOARD -->
   <div class="screen" id="leaderboard-screen">
     <div class="brand-logo">Liam Fahy · London</div>
-    <div class="screen-title" style="font-size:36px">Top Scores</div>
+    <div class="screen-title" style="font-size:36px">This Month</div>
     <div class="divider"></div>
     <div class="lb-wrap" id="lb-table"><div class="lb-loading">Loading…</div></div>
     <div style="height:14px"></div>
@@ -377,8 +380,9 @@
 // ══════════════════════════════════════
 const JSONBIN_ID     = '69cfa973856a682189f730ea';
 const JSONBIN_ACCESS = '$2a$10$V1OlGW/u1gTxT3c1zTl/EuDjU9sdoiKAU9lxDsrKdqH1J8w6G46M.';
-const DISCOUNT_CODE  = 'SHOEDROPSHOP20';
-const DISCOUNT_SCORE = 0; // any score that beats the global #1 triggers the code
+const CLAIM_EMAIL    = 'eboutique@liamfahy.com';
+const PRIZES         = ['a pair of Liam Fahy London shoes', '70% off', '50% off'];
+// No prize codes live in this page: winners are checked and sent a single-use code by hand.
 
 // ══════════════════════════════════════
 //  CANVAS
@@ -413,7 +417,24 @@ SHOE_DEFS.forEach(s=>{ SHOES[s.key]=s; });
 //  JSONBIN LEADERBOARD (shared, global)
 // ══════════════════════════════════════
 let cachedScores = [];   // local cache so UI stays snappy
-let globalHi     = 0;   // top score across all players
+let globalHi     = 0;   // top score this month
+
+// Months run on UK time. Entries store dates as dd/mm/yyyy.
+function todayUK(){ return new Date().toLocaleDateString('en-GB',{timeZone:'Europe/London'}); }
+function monthKeyOf(d){ return (d||'').slice(3); }            // 'mm/yyyy'
+function currentMonthKey(){ return monthKeyOf(todayUK()); }
+function monthName(){ return new Date().toLocaleDateString('en-GB',{month:'long',timeZone:'Europe/London'}); }
+function closingLabel(){
+  const [dd,mm,yy]=todayUK().split('/').map(Number);
+  const last=new Date(Date.UTC(yy,mm,0)).getUTCDate();
+  return last+' '+monthName();
+}
+function monthScores(){
+  const k=currentMonthKey();
+  return cachedScores.filter(e=>monthKeyOf(e.date)===k).sort((a,b)=>b.score-a.score);
+}
+function refreshHi(){ const m=monthScores(); globalHi=m.length?m[0].score:0; }
+function esc(t){ return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
 async function fetchScores() {
   try {
@@ -433,7 +454,7 @@ async function fetchScores() {
     const record = data.record || data;
     cachedScores = Array.isArray(record.scores) ? record.scores : [];
     cachedScores.sort((a,b)=>b.score-a.score);
-    globalHi = cachedScores.length ? cachedScores[0].score : 0;
+    refreshHi();
     return cachedScores;
   } catch(e) {
     console.warn('Leaderboard fetch failed:', e);
@@ -466,31 +487,38 @@ async function pushScores(scores) {
 async function addScore(name, score) {
   // Start from cached copy so we don't lose data on concurrent plays
   const lb = [...cachedScores];
-  lb.push({ name: (name||'').trim() || 'Anonymous', score, date: new Date().toLocaleDateString('en-GB') });
+  lb.push({ name: (name||'').trim().slice(0,16) || 'Anonymous', score, date: todayUK() });
   lb.sort((a,b)=>b.score-a.score);
-  lb.splice(10); // keep top 10
-  cachedScores = lb;
-  globalHi = lb.length ? lb[0].score : 0;
-  await pushScores(lb);
-  return lb;
+  // Keep this month's top 25, and the top 3 of every earlier month as a record of winners
+  const k = currentMonthKey(), seen = {};
+  const kept = lb.filter(e=>{
+    const m = monthKeyOf(e.date); seen[m]=(seen[m]||0)+1;
+    return m===k ? seen[m]<=25 : seen[m]<=3;
+  });
+  cachedScores = kept;
+  refreshHi();
+  await pushScores(kept);
+  return kept;
 }
 
 function renderLeaderboard(hlScore) {
   const el = document.getElementById('lb-table');
-  if (!cachedScores.length) {
-    el.innerHTML = '<div class="lb-empty">No scores yet — be the first!</div>';
+  const rows = monthScores().slice(0,10);
+  const head = `<div class="lb-empty" style="margin-bottom:8px;color:var(--gold);opacity:0.85">${esc(monthName())} &middot; closes ${esc(closingLabel())}</div>`;
+  if (!rows.length) {
+    el.innerHTML = head + '<div class="lb-empty">No scores yet this month. Be the first!</div>';
     return;
   }
   const rk  = ['gold','silver','bronze'];
   const sym = ['①','②','③'];
   let hlUsed = false;
-  el.innerHTML = cachedScores.map((e,i) => {
+  el.innerHTML = head + rows.map((e,i) => {
     const isNew = hlScore !== undefined && e.score === hlScore && !hlUsed;
     if (isNew) hlUsed = true;
     return `<div class="lb-row${isNew?' lb-new':''}">
       <div class="lb-rank ${rk[i]||''}">${sym[i]||i+1}</div>
-      <div class="lb-name">${e.name}</div>
-      <div class="lb-pts">${e.score}</div>
+      <div class="lb-name">${esc(e.name)}</div>
+      <div class="lb-pts">${Number(e.score)||0}</div>
     </div>`;
   }).join('');
 }
@@ -783,23 +811,37 @@ function endGame(){
   state.over=true; cancelAnimationFrame(animId);
   const score       = state.score;
   window._lastScore = score;
-  const isNewHigh   = score > 0 && score > globalHi;
+  const month       = monthScores();
+  const rank        = score > 0 ? month.filter(e=>e.score>=score).length + 1 : 99;
 
   document.getElementById('final-score').textContent=score;
-  document.getElementById('final-hi-val').textContent=isNewHigh ? score : (globalHi||'—');
+  document.getElementById('final-month').textContent=monthName();
+  document.getElementById('final-hi-val').textContent=Math.max(globalHi,score)||'—';
 
-  // Show discount box — locked or unlocked depending on score
-  const discBox  = document.getElementById('discount-box');
+  // Prize box: only a place in this month's top 3 counts; no codes are shown
+  const discBox   = document.getElementById('discount-box');
   const discTitle = document.getElementById('disc-title');
-  const discTrophy = document.getElementById('disc-trophy');
-  if (isNewHigh) {
+  const discTrophy= document.getElementById('disc-trophy');
+  const discMsg   = document.getElementById('disc-msg');
+  const discFine  = document.getElementById('disc-fine');
+  const claim     = document.getElementById('claim-btn');
+  if (rank <= 3) {
     discBox.classList.add('unlocked');
-    discTrophy.textContent  = '🏆';
-    discTitle.textContent   = 'New High Score! You\'ve unlocked:';
+    discTrophy.textContent = '🏆';
+    discTitle.textContent  = `You're #${rank} for ${monthName()}`;
+    discMsg.textContent    = `Hold this place until ${closingLabel()} to win ${PRIZES[rank-1]}.`;
+    discFine.textContent   = 'Submit your score, then email us so we can reach you if you win.';
+    const subj = `Shoe Drop ${monthName()}: ${score} points`;
+    const body = `Hi Liam Fahy London,\n\nI scored ${score} in Shoe Drop on ${todayUK()}.\nMy leaderboard name: \n\n`;
+    claim.href = `mailto:${CLAIM_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(body)}`;
+    claim.style.display = 'inline-block';
   } else {
     discBox.classList.remove('unlocked');
-    discTrophy.textContent  = '🔒';
-    discTitle.textContent   = 'Beat the high score to unlock:';
+    discTrophy.textContent = '🔒';
+    discTitle.textContent  = `Top 3 in ${monthName()} win`;
+    discMsg.textContent    = '1st: a pair of shoes · 2nd: 70% off · 3rd: 50% off';
+    discFine.textContent   = month.length>=3 ? `Score to reach the top 3: ${month[2].score + 1}` : '';
+    claim.style.display = 'none';
   }
 
   // Reset submit button
