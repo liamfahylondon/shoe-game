@@ -44,6 +44,20 @@
   body.menu #game-wrapper { height: 100vh; height: 100dvh; }
   body.menu .screen { background: transparent; border: none; padding-top: 32px !important; padding-bottom: calc(40px + env(safe-area-inset-bottom)) !important; }
   /* Shorter phones: tighten the start screen so everything fits with room to spare */
+  @media (max-height: 600px) {
+    #start-screen { padding-top: 14px !important; padding-bottom: 18px !important; }
+    #start-screen .brand-logo { font-size: 10px; }
+    #start-screen .screen-title { font-size: 26px !important; }
+    #start-screen .shoe-strip { margin: 2px 0 4px !important; }
+    #start-screen .shoe-strip span { font-size: 20px !important; }
+    #start-screen .divider { margin: 6px auto !important; }
+    #start-screen .promo-banner { padding: 8px 12px !important; }
+    #start-screen .promo-trophy { display: none; }
+    #start-screen .promo-heading { font-size: 22px !important; margin-bottom: 4px; }
+    #start-screen .promo-sub { font-size: 9px; }
+    #start-screen .screen-desc { margin-bottom: 8px !important; font-size: 9px !important; }
+    #start-screen .btn { margin: 3px; padding: 9px 20px !important; }
+  }
   @media (max-height: 620px) {
     #start-screen .screen-title { font-size: 30px !important; }
     #start-screen .screen-sub { margin-bottom: 8px; }
