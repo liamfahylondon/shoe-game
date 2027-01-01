@@ -610,7 +610,7 @@ function renderLeaderboard(hlScore) {
       <div class="lb-name">${esc(e.name)}</div>
       <div class="lb-pts">${Number(e.score)||0}</div>
     </div>`;
-  }).join('') + (hasHouse ? '<div class="lb-note">Scores in grey are set by the Liam Fahy London team to beat. Not eligible for prizes.</div>' : '');
+  }).join('') + (hasHouse ? '<div class="lb-note">Grey scores: LFL team</div>' : '');
 }
 
 async function submitScore() {
