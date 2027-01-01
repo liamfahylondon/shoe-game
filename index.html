@@ -269,7 +269,6 @@
   .lb-pts  { font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--gold); text-align:right; }
   .lb-empty { font-size:10px; letter-spacing:0.15em; color:#2a2a2a; text-align:center; padding:24px 0; text-transform:uppercase; }
   .lb-new  { background:rgba(201,169,110,0.07); border-radius:2px; }
-  .lb-row.lb-house .lb-rank { font-family:inherit; font-size:7px; letter-spacing:0.18em; color:#555; }
   .lb-row.lb-house .lb-name { color:#777; }
   .lb-row.lb-house .lb-pts  { color:#5a4d36; }
   .lb-note { font-size:8px; letter-spacing:0.14em; color:#555; text-align:center; padding-top:10px; text-transform:uppercase; }
@@ -598,7 +597,7 @@ function renderLeaderboard(hlScore) {
   el.innerHTML = head + rows.map(e => {
     if (e.house) {
       return `<div class="lb-row lb-house">
-      <div class="lb-rank">HOUSE</div>
+      <div class="lb-rank"></div>
       <div class="lb-name">${esc(e.name)}</div>
       <div class="lb-pts">${e.score}</div>
     </div>`;
@@ -611,7 +610,7 @@ function renderLeaderboard(hlScore) {
       <div class="lb-name">${esc(e.name)}</div>
       <div class="lb-pts">${Number(e.score)||0}</div>
     </div>`;
-  }).join('') + (hasHouse ? '<div class="lb-note">House scores are set by the Liam Fahy London team to beat. Not eligible for prizes.</div>' : '');
+  }).join('') + (hasHouse ? '<div class="lb-note">Scores in grey are set by the Liam Fahy London team to beat. Not eligible for prizes.</div>' : '');
 }
 
 async function submitScore() {
