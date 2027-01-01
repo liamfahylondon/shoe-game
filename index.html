@@ -269,6 +269,10 @@
   .lb-pts  { font-family:'Cormorant Garamond',serif; font-size:24px; color:var(--gold); text-align:right; }
   .lb-empty { font-size:10px; letter-spacing:0.15em; color:#2a2a2a; text-align:center; padding:24px 0; text-transform:uppercase; }
   .lb-new  { background:rgba(201,169,110,0.07); border-radius:2px; }
+  .lb-row.lb-house .lb-rank { font-family:inherit; font-size:7px; letter-spacing:0.18em; color:#555; }
+  .lb-row.lb-house .lb-name { color:#777; }
+  .lb-row.lb-house .lb-pts  { color:#5a4d36; }
+  .lb-note { font-size:8px; letter-spacing:0.14em; color:#555; text-align:center; padding-top:10px; text-transform:uppercase; }
 
   /* Loading spinner for leaderboard fetch */
   .lb-loading { font-size:9px; letter-spacing:0.2em; color:#333; text-align:center; padding:20px 0; text-transform:uppercase; }
@@ -557,10 +561,29 @@ async function addScore(name, score, id) {
   return kept;
 }
 
+// House scores: joke entries from the Liam Fahy London team so the board is never empty.
+// Display only: never saved to JSONBin, never ranked, never eligible for prizes.
+const HOUSE_NAMES = ['Sole Survivor','Heel Turn','Sir Laces-a-Lot','The Ankle Breaker','Toe-tal Disaster',
+  'Flip Flop','Mr Blister','Lace Armstrong','Lord of the Shoes','Sole Destroyer'];
+const HOUSE_SCORES = [240, 190, 150, 110, 80, 50];
+function houseRows(){
+  // Six names per month, picked in a fixed order from the month key so they rotate monthly
+  let seed = [...currentMonthKey()].reduce((a,c)=>a*31+c.charCodeAt(0),7) >>> 0;
+  const pool = [...HOUSE_NAMES], out = [];
+  while (out.length < HOUSE_SCORES.length && pool.length) {
+    seed = (seed*1103515245 + 12345) >>> 0;
+    out.push(pool.splice(seed % pool.length, 1)[0]);
+  }
+  return out.map((name,i)=>({ name, score: HOUSE_SCORES[i], house: true }));
+}
+
 function renderLeaderboard(hlScore) {
   const el = document.getElementById('lb-table');
   const started = prizesStarted();
-  const rows = started ? monthScores().slice(0,10) : boardScores().slice(0,5);
+  const real = started ? monthScores().slice(0,10) : boardScores().slice(0,5);
+  const rows = started
+    ? [...real, ...houseRows()].sort((a,b)=>b.score-a.score || (a.house?1:0)-(b.house?1:0)).slice(0, 10)
+    : real;
   const head = started
     ? `<div class="lb-empty" style="margin-bottom:8px;color:var(--gold);opacity:0.85">${esc(monthName())} &middot; closes ${esc(closingLabel())}</div>`
     : `<div class="lb-empty" style="margin-bottom:8px;color:var(--gold);opacity:0.85">Best scores so far &middot; monthly prizes start 1 January</div>`;
@@ -570,8 +593,17 @@ function renderLeaderboard(hlScore) {
   }
   const rk  = ['gold','silver','bronze'];
   const sym = ['①','②','③'];
-  let hlUsed = false;
-  el.innerHTML = head + rows.map((e,i) => {
+  let hlUsed = false, n = 0;
+  const hasHouse = rows.some(e=>e.house);
+  el.innerHTML = head + rows.map(e => {
+    if (e.house) {
+      return `<div class="lb-row lb-house">
+      <div class="lb-rank">HOUSE</div>
+      <div class="lb-name">${esc(e.name)}</div>
+      <div class="lb-pts">${e.score}</div>
+    </div>`;
+    }
+    const i = n++;
     const isNew = hlScore !== undefined && e.score === hlScore && !hlUsed;
     if (isNew) hlUsed = true;
     return `<div class="lb-row${isNew?' lb-new':''}">
@@ -579,7 +611,7 @@ function renderLeaderboard(hlScore) {
       <div class="lb-name">${esc(e.name)}</div>
       <div class="lb-pts">${Number(e.score)||0}</div>
     </div>`;
-  }).join('');
+  }).join('') + (hasHouse ? '<div class="lb-note">House scores are set by the Liam Fahy London team to beat. Not eligible for prizes.</div>' : '');
 }
 
 async function submitScore() {
