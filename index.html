@@ -950,6 +950,7 @@ function startGame(){
   document.getElementById('canvas-container').style.display='block';
   document.getElementById('legend').style.display='flex';
   document.getElementById('inst-bar').style.display='block';
+  applyScale();
   updateHUD(state); animId=requestAnimationFrame(gameLoop);
 }
 
@@ -1035,7 +1036,8 @@ showScreen('start-screen');
 function applyScale(){
   const c=document.getElementById('canvas-container');
   const aw=c.offsetWidth;
-  if(aw<420) c.style.height=Math.round(620*(aw/420))+'px';
+  if(!aw) return;   // hidden before the first game: measure again once it is shown
+  c.style.height = aw<420 ? Math.round(620*(aw/420))+'px' : '';
 }
 applyScale();
 window.addEventListener('resize',applyScale);
